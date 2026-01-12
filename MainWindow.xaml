@@ -1,0 +1,254 @@
+<Window x:Class="MatchAndMoveExcel.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Match and Move Excel — Cross-File Comparer" Height="750" Width="1300"
+        WindowStartupLocation="CenterScreen"
+        MinWidth="1200" MinHeight="700">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- Main content -->
+        <Grid Grid.Column="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Header -->
+            <RowDefinition Height="Auto"/>
+            <!-- File 1 config -->
+            <RowDefinition Height="Auto"/>
+            <!-- File 2 config -->
+            <RowDefinition Height="Auto"/>
+            <!-- Comparison options -->
+            <RowDefinition Height="Auto"/>
+            <!-- Discrepancy checks -->
+            <RowDefinition Height="*"/>
+            <!-- Spacer -->
+            <RowDefinition Height="Auto"/>
+            <!-- Actions / Run -->
+            <RowDefinition Height="Auto"/>
+            <!-- Status bar -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Vertical">
+            <TextBlock Text="Excel Match and Move" FontSize="20" FontWeight="Bold"/>
+            <TextBlock Text="• Load two Excel files • Compares a column from File 1 against a column from File 2 (case-insensitive) • Ignores specified characters • Merges matched File 2 data into File 1 • Highlights discrepancies in yellow"
+                       Margin="0,6,0,0" Foreground="Gray" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- File 1 Configuration -->
+        <GroupBox Grid.Row="1" Header="File 1 (Source — data stays here, matched data is added)" Margin="0,12,0,8">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- File path row -->
+                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="File:" VerticalAlignment="Center" Width="60"/>
+                    <TextBox x:Name="File1PathText" Width="500" IsReadOnly="True" VerticalAlignment="Center"/>
+                    <Button Content="Browse…" Margin="8,0,0,0" Width="80" Click="BrowseFile1_Click"/>
+                </StackPanel>
+
+                <!-- Sheet/Column/Row settings -->
+                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,8,0,0">
+                    <TextBlock Text="Worksheet:" VerticalAlignment="Center" Width="60"/>
+                    <ComboBox x:Name="Sheet1Combo" Width="150" VerticalAlignment="Center"
+                              SelectionChanged="Sheet1Combo_SelectionChanged"/>
+
+                    <TextBlock Text="Compare Column:" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <ComboBox x:Name="Sheet1ColumnCombo" Width="200" Margin="8,0,0,0" VerticalAlignment="Center"
+                              SelectionChanged="Sheet1ColumnCombo_SelectionChanged"/>
+
+                    <TextBlock Text="Start Row:" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <TextBox x:Name="Sheet1StartRowBox" Width="50" Margin="8,0,0,0" Text="2" VerticalAlignment="Center"
+                             ToolTip="Row to start comparing from (1 = first row)" TextChanged="Sheet1StartRowBox_TextChanged"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- File 2 Configuration -->
+        <GroupBox Grid.Row="2" Header="File 2 (Data to move on match)" Margin="0,0,0,8">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- File path row -->
+                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="File:" VerticalAlignment="Center" Width="60"/>
+                    <TextBox x:Name="File2PathText" Width="500" IsReadOnly="True" VerticalAlignment="Center"/>
+                    <Button Content="Browse…" Margin="8,0,0,0" Width="80" Click="BrowseFile2_Click"/>
+                </StackPanel>
+
+                <!-- Sheet/Column/Row settings -->
+                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,8,0,0">
+                    <TextBlock Text="Worksheet:" VerticalAlignment="Center" Width="60"/>
+                    <ComboBox x:Name="Sheet2Combo" Width="150" VerticalAlignment="Center"
+                              SelectionChanged="Sheet2Combo_SelectionChanged"/>
+
+                    <TextBlock Text="Compare Column:" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <ComboBox x:Name="Sheet2ColumnCombo" Width="200" Margin="8,0,0,0" VerticalAlignment="Center"
+                              SelectionChanged="Sheet2ColumnCombo_SelectionChanged"/>
+
+                    <TextBlock Text="Start Row:" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <TextBox x:Name="Sheet2StartRowBox" Width="50" Margin="8,0,0,0" Text="2" VerticalAlignment="Center"
+                             ToolTip="Row to start comparing from (1 = first row)" TextChanged="Sheet2StartRowBox_TextChanged"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Comparison Options -->
+        <GroupBox Grid.Row="3" Header="Comparison Options" Margin="0,0,0,8">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Ignore Characters -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Ignore Characters:" VerticalAlignment="Center"/>
+                <TextBox x:Name="IgnoreCharsBox" Grid.Row="0" Grid.Column="1" Margin="8,0,0,0" 
+                         VerticalAlignment="Center" Text="-"
+                         ToolTip="Characters to ignore during comparison (e.g., -?! will ignore dashes, question marks, and exclamation points)"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Example: entering -?! will ignore those characters when comparing" 
+                           Margin="8,0,0,0" VerticalAlignment="Center" Foreground="Gray" FontStyle="Italic"/>
+
+                <!-- Ignore Words -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Ignore Words:" VerticalAlignment="Top" Margin="0,12,0,0"/>
+                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="8,8,0,0">
+                    <StackPanel x:Name="IgnoreWordsPanel" Orientation="Vertical"/>
+                    <Button Content="+ Add Ignore Word" HorizontalAlignment="Left" 
+                            Margin="0,4,0,0" Padding="8,2" Click="AddIgnoreWord_Click"/>
+                    <TextBlock Text="Exact word match (case-insensitive). The word will be removed before comparing." 
+                               Margin="0,4,0,0" Foreground="Gray" FontStyle="Italic"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Discrepancy Checks -->
+        <GroupBox Grid.Row="4" Header="Discrepancy Checks (highlight differences in yellow)" Margin="0,0,0,8">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Container for discrepancy check rows -->
+                <StackPanel x:Name="DiscrepancyChecksPanel" Grid.Row="0" Orientation="Vertical"/>
+
+                <!-- Add button -->
+                <Button Grid.Row="1" Content="+ Add Discrepancy Check" HorizontalAlignment="Left" 
+                        Margin="0,8,0,0" Padding="12,4" Click="AddDiscrepancyCheck_Click"/>
+            </Grid>
+        </GroupBox>
+
+        <!-- Spacer -->
+        <Grid Grid.Row="5"/>
+
+        <!-- Actions (Run button) -->
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="ProcessButton"
+                    Content="Process and Export…"
+                    Width="160" Height="32"
+                    Click="ProcessButton_Click"/>
+        </StackPanel>
+
+        <!-- Status bar -->
+        <StatusBar Grid.Row="7" VerticalAlignment="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Ready. Load two Excel files to compare."/>
+            </StatusBarItem>
+        </StatusBar>
+        </Grid>
+        
+        <!-- Preview Panel on the right -->
+        <GroupBox Grid.Column="1" Header="Column Preview (First 10 non-empty values)" Margin="16,0,0,0" Width="320">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <!-- File 1 Preview -->
+                <TextBlock Grid.Row="0" Text="File 1 - All Columns:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <Border Grid.Row="1" BorderBrush="LightGray" BorderThickness="1" Margin="0,0,0,12">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MaxHeight="250">
+                        <ItemsControl x:Name="File1PreviewList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="2" Padding="6,4" CornerRadius="3"
+                                            Background="{Binding Background}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ColumnHeader}" FontWeight="SemiBold" 
+                                                       Foreground="{Binding HeaderForeground}"/>
+                                            <ItemsControl ItemsSource="{Binding Values}" Margin="0,4,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}" Margin="0,1" 
+                                                                   TextTrimming="CharacterEllipsis" 
+                                                                   MaxWidth="260" ToolTip="{Binding}"
+                                                                   Foreground="#444"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+                
+                <!-- File 2 Preview -->
+                <TextBlock Grid.Row="2" Text="File 2 - All Columns:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <Border Grid.Row="3" BorderBrush="LightGray" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MaxHeight="250">
+                        <ItemsControl x:Name="File2PreviewList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="2" Padding="6,4" CornerRadius="3"
+                                            Background="{Binding Background}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ColumnHeader}" FontWeight="SemiBold"
+                                                       Foreground="{Binding HeaderForeground}"/>
+                                            <ItemsControl ItemsSource="{Binding Values}" Margin="0,4,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}" Margin="0,1" 
+                                                                   TextTrimming="CharacterEllipsis" 
+                                                                   MaxWidth="260" ToolTip="{Binding}"
+                                                                   Foreground="#444"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </GroupBox>
+    </Grid>
+</Window>
