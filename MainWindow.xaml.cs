@@ -815,9 +815,9 @@ namespace MatchAndMoveExcel
                 }
             }
 
-            // Create output workbook with a copy of File 1's sheet
+            // Create output workbook with a copy of File 1's sheet (preserves styles)
             using var outputPackage = new ExcelPackage();
-            var outputSheet = outputPackage.Workbook.Worksheets.Add(sheet1Name);
+            var outputSheet = outputPackage.Workbook.Worksheets.Add(sheet1Name, sheet1);
 
             // Find the first empty column in File 1 (where we'll append File 2 data)
             int appendStartCol = sheet1LastCol + 1;
@@ -825,15 +825,9 @@ namespace MatchAndMoveExcel
             int matchCount = 0;
             int discrepancyCount = 0;
 
-            // Copy all File 1 data and merge matches
-            // First, copy header rows (before start row)
+            // Copy File 2 headers if we have header row
             for (int row = 1; row < sheet1StartRow; row++)
             {
-                for (int col = 1; col <= sheet1LastCol; col++)
-                {
-                    outputSheet.Cells[row, col].Value = sheet1.Cells[row, col].Value;
-                }
-                // Also copy File 2 headers if we have header row
                 if (row == 1 && sheet2StartRow > 1)
                 {
                     for (int col = 1; col <= sheet2LastCol; col++)
@@ -846,12 +840,6 @@ namespace MatchAndMoveExcel
             // Process data rows
             for (int row = sheet1StartRow; row <= sheet1LastRow; row++)
             {
-                // Copy File 1 row data
-                for (int col = 1; col <= sheet1LastCol; col++)
-                {
-                    outputSheet.Cells[row, col].Value = sheet1.Cells[row, col].Value;
-                }
-
                 // Check for match
                 string file1CellValue = GetCellText(sheet1, row, sheet1ColNum);
                 if (!string.IsNullOrWhiteSpace(file1CellValue))
